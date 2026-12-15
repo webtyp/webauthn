@@ -1,6 +1,4 @@
-//go:build wasm
-
-package webauthn_test
+package frontend_test
 
 import (
 	"strings"
@@ -8,6 +6,7 @@ import (
 	"testing"
 
 	. "webtyp.com/webauthn"
+	"webtyp.com/webauthn/frontend"
 )
 
 func TestGetPRFOutput(t *testing.T) {
@@ -29,7 +28,7 @@ func TestGetPRFOutput(t *testing.T) {
 		}))
 	})
 
-	assertion, err := Get(GetOptions{
+	assertion, err := frontend.Get(GetOptions{
 		Challenge: make([]byte, 32),
 		PRFSalt:   salt,
 	})
@@ -59,7 +58,7 @@ func TestGetPRFUnsupported(t *testing.T) {
 		br.stubGet(t, func(this js.Value, args []js.Value) js.Value {
 			return resolvedPromise(credentialObject(credentialConfig{id: []byte("id")}))
 		})
-		_, err := Get(GetOptions{Challenge: make([]byte, 32), PRFSalt: make([]byte, 32)})
+		_, err := frontend.Get(GetOptions{Challenge: make([]byte, 32), PRFSalt: make([]byte, 32)})
 		if err != ErrPRFUnsupported {
 			t.Fatalf("expected ErrPRFUnsupported, got %v", err)
 		}
@@ -73,7 +72,7 @@ func TestGetPRFUnsupported(t *testing.T) {
 				extResults: js.Global().Get("Object").New(),
 			}))
 		})
-		_, err := Get(GetOptions{Challenge: make([]byte, 32), PRFSalt: make([]byte, 32)})
+		_, err := frontend.Get(GetOptions{Challenge: make([]byte, 32), PRFSalt: make([]byte, 32)})
 		if err != ErrPRFUnsupported {
 			t.Fatalf("expected ErrPRFUnsupported, got %v", err)
 		}
@@ -89,7 +88,7 @@ func TestGetPRFUnsupported(t *testing.T) {
 				extResults: extResults,
 			}))
 		})
-		_, err := Get(GetOptions{Challenge: make([]byte, 32), PRFSalt: make([]byte, 32)})
+		_, err := frontend.Get(GetOptions{Challenge: make([]byte, 32), PRFSalt: make([]byte, 32)})
 		if err != ErrPRFUnsupported {
 			t.Fatalf("expected ErrPRFUnsupported, got %v", err)
 		}
@@ -107,7 +106,7 @@ func TestGetPRFUnsupported(t *testing.T) {
 				extResults: extResults,
 			}))
 		})
-		_, err := Get(GetOptions{Challenge: make([]byte, 32), PRFSalt: make([]byte, 32)})
+		_, err := frontend.Get(GetOptions{Challenge: make([]byte, 32), PRFSalt: make([]byte, 32)})
 		if err != ErrPRFUnsupported {
 			t.Fatalf("expected ErrPRFUnsupported, got %v", err)
 		}
@@ -127,7 +126,7 @@ func TestGetPRFUnsupported(t *testing.T) {
 				extResults: extResults,
 			}))
 		})
-		_, err := Get(GetOptions{Challenge: make([]byte, 32), PRFSalt: make([]byte, 32)})
+		_, err := frontend.Get(GetOptions{Challenge: make([]byte, 32), PRFSalt: make([]byte, 32)})
 		if err != ErrPRFUnsupported {
 			t.Fatalf("expected ErrPRFUnsupported, got %v", err)
 		}
@@ -146,7 +145,7 @@ func TestCreatePRFSerializationInRawResponse(t *testing.T) {
 			extResults: extResults,
 		}))
 	})
-	cred, err := Create(CreateOptions{Challenge: make([]byte, 32), EnablePRF: true})
+	cred, err := frontend.Create(CreateOptions{Challenge: make([]byte, 32), EnablePRF: true})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}

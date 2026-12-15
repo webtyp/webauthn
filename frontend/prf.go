@@ -1,8 +1,9 @@
-//go:build wasm
+package frontend
 
-package webauthn
-
-import "syscall/js"
+import (
+	"syscall/js"
+	"webtyp.com/webauthn"
+)
 
 // buildCreatePRFExtension constructs the publicKey.extensions object for registration
 // when PRF is requested: { prf: {} }.
@@ -43,26 +44,26 @@ func parseCreatePRFResult(extResults js.Value) bool {
 
 // parseGetPRFResult extracts the 32-byte PRF output from
 // credential.getClientExtensionResults().prf.results.first.
-// Returns ErrPRFUnsupported if prf or prf.results or first is absent.
+// Returns webauthn.ErrPRFUnsupported if prf or prf.results or first is absent.
 func parseGetPRFResult(extResults js.Value) ([]byte, error) {
 	if extResults.IsUndefined() || extResults.IsNull() {
-		return nil, ErrPRFUnsupported
+		return nil, webauthn.ErrPRFUnsupported
 	}
 	prf := extResults.Get("prf")
 	if prf.IsUndefined() || prf.IsNull() {
-		return nil, ErrPRFUnsupported
+		return nil, webauthn.ErrPRFUnsupported
 	}
 	results := prf.Get("results")
 	if results.IsUndefined() || results.IsNull() {
-		return nil, ErrPRFUnsupported
+		return nil, webauthn.ErrPRFUnsupported
 	}
 	first := results.Get("first")
 	if first.IsUndefined() || first.IsNull() {
-		return nil, ErrPRFUnsupported
+		return nil, webauthn.ErrPRFUnsupported
 	}
 	out := arrayBufferToBytes(first)
 	if len(out) == 0 {
-		return nil, ErrPRFUnsupported
+		return nil, webauthn.ErrPRFUnsupported
 	}
 	return out, nil
 }

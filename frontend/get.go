@@ -1,38 +1,21 @@
-//go:build wasm
-
-package webauthn
+package frontend
 
 import (
+	"webtyp.com/webauthn"
 	"syscall/js"
 
 	"webtyp.com/await"
 	"webtyp.com/base64"
 )
 
-// GetOptions describes an assertion ceremony.
-type GetOptions struct {
-	RPID             string
-	Challenge        []byte
-	AllowCredentials [][]byte // empty means "any discoverable credential"
-	UserVerification string
-	PRFSalt          []byte // non-nil requests prf evaluation with this salt
-}
-
-// Assertion is the result of an assertion ceremony.
-type Assertion struct {
-	CredentialID []byte
-	RawResponse  string // base64url JSON, ready to POST to a verifier
-	PRFOutput    []byte // 32 bytes, or nil when prf was not requested or not supported
-}
-
 // Get runs navigator.credentials.get. Same goroutine and gesture requirements
 // as Create.
-func Get(opts GetOptions) (*Assertion, error) {
+func Get(opts webauthn.GetOptions) (*webauthn.Assertion, error) {
 	if len(opts.Challenge) < 16 {
-		return nil, ErrBadChallenge
+		return nil, webauthn.ErrBadChallenge
 	}
 	if !Available() {
-		return nil, ErrUnavailable
+		return nil, webauthn.ErrUnavailable
 	}
 
 	pkOpts := js.Global().Get("Object").New()
@@ -73,7 +56,7 @@ func Get(opts GetOptions) (*Assertion, error) {
 		return nil, mapAwaitError(err)
 	}
 	if res.IsUndefined() || res.IsNull() {
-		return nil, ErrNoCredential
+		return nil, webauthn.ErrNoCredential
 	}
 
 	credID := arrayBufferToBytes(res.Get("rawId"))
@@ -91,13 +74,13 @@ func Get(opts GetOptions) (*Assertion, error) {
 			}
 			prfOutput = pOut
 		} else {
-			return nil, ErrPRFUnsupported
+			return nil, webauthn.ErrPRFUnsupported
 		}
 	}
 
 	rawResp := serializeAssertionResponse(res)
 
-	return &Assertion{
+	return &webauthn.Assertion{
 		CredentialID: credID,
 		RawResponse:  rawResp,
 		PRFOutput:    prfOutput,

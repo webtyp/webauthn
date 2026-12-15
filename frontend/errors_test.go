@@ -1,6 +1,4 @@
-//go:build wasm
-
-package webauthn_test
+package frontend_test
 
 import (
 	"strings"

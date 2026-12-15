@@ -1,6 +1,4 @@
-//go:build wasm
-
-package webauthn_test
+package frontend_test
 
 import (
 	"strings"
@@ -8,10 +6,11 @@ import (
 	"testing"
 
 	. "webtyp.com/webauthn"
+	"webtyp.com/webauthn/frontend"
 )
 
 func TestCreateBadChallenge(t *testing.T) {
-	_, err := Create(CreateOptions{Challenge: []byte("short")})
+	_, err := frontend.Create(CreateOptions{Challenge: []byte("short")})
 	if err != ErrBadChallenge {
 		t.Fatalf("expected ErrBadChallenge, got %v", err)
 	}
@@ -19,7 +18,7 @@ func TestCreateBadChallenge(t *testing.T) {
 
 func TestCreateUnavailable(t *testing.T) {
 	installBrowser(t, true, false)
-	_, err := Create(CreateOptions{Challenge: make([]byte, 32)})
+	_, err := frontend.Create(CreateOptions{Challenge: make([]byte, 32)})
 	if err != ErrUnavailable {
 		t.Fatalf("expected ErrUnavailable, got %v", err)
 	}
@@ -52,7 +51,7 @@ func TestCreateSuccess(t *testing.T) {
 		challenge[i] = byte(i + 1)
 	}
 
-	cred, err := Create(CreateOptions{
+	cred, err := frontend.Create(CreateOptions{
 		RPID:             "app.example.com",
 		RPName:           "Example App",
 		UserID:           []byte("user-42"),
@@ -149,7 +148,7 @@ func TestCreateNonResidentAndDefaultUV(t *testing.T) {
 		return resolvedPromise(credentialObject(credentialConfig{id: []byte("id")}))
 	})
 
-	_, err := Create(CreateOptions{Challenge: make([]byte, 32)})
+	_, err := frontend.Create(CreateOptions{Challenge: make([]byte, 32)})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -173,7 +172,7 @@ func TestCreateNoCredential(t *testing.T) {
 	installBrowser(t, true, true).stubCreate(t, func(this js.Value, args []js.Value) js.Value {
 		return resolvedPromise(js.Undefined())
 	})
-	_, err := Create(CreateOptions{Challenge: make([]byte, 32)})
+	_, err := frontend.Create(CreateOptions{Challenge: make([]byte, 32)})
 	if err != ErrNoCredential {
 		t.Fatalf("expected ErrNoCredential, got %v", err)
 	}
@@ -183,7 +182,7 @@ func TestCreateUserCancelled(t *testing.T) {
 	installBrowser(t, true, true).stubCreate(t, func(this js.Value, args []js.Value) js.Value {
 		return rejectedPromise(jsErr("NotAllowedError: User denied approval"))
 	})
-	_, err := Create(CreateOptions{Challenge: make([]byte, 32)})
+	_, err := frontend.Create(CreateOptions{Challenge: make([]byte, 32)})
 	if err != ErrAborted {
 		t.Fatalf("expected ErrAborted, got %v", err)
 	}
@@ -193,7 +192,7 @@ func TestCreateGenericDOMError(t *testing.T) {
 	installBrowser(t, true, true).stubCreate(t, func(this js.Value, args []js.Value) js.Value {
 		return rejectedPromise(jsErr("SecurityError: Relying party ID is invalid"))
 	})
-	_, err := Create(CreateOptions{Challenge: make([]byte, 32)})
+	_, err := frontend.Create(CreateOptions{Challenge: make([]byte, 32)})
 	if err == nil {
 		t.Fatal("expected an error")
 	}
@@ -215,7 +214,7 @@ func TestCreatePRFDisabledFlag(t *testing.T) {
 				extResults: extResults,
 			}))
 		})
-		cred, err := Create(CreateOptions{Challenge: make([]byte, 32), EnablePRF: true})
+		cred, err := frontend.Create(CreateOptions{Challenge: make([]byte, 32), EnablePRF: true})
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -229,7 +228,7 @@ func TestCreatePRFDisabledFlag(t *testing.T) {
 		br.stubCreate(t, func(this js.Value, args []js.Value) js.Value {
 			return resolvedPromise(credentialObject(credentialConfig{id: []byte("id")}))
 		})
-		cred, err := Create(CreateOptions{Challenge: make([]byte, 32), EnablePRF: true})
+		cred, err := frontend.Create(CreateOptions{Challenge: make([]byte, 32), EnablePRF: true})
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}

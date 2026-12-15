@@ -1,43 +1,22 @@
-//go:build wasm
-
-package webauthn
+package frontend
 
 import (
+	"webtyp.com/webauthn"
 	"syscall/js"
 
 	"webtyp.com/await"
 	"webtyp.com/base64"
 )
 
-// CreateOptions describes a registration ceremony.
-type CreateOptions struct {
-	RPID             string // relying party id — the origin's domain, e.g. "app.example.com"
-	RPName           string
-	UserID           []byte // opaque, stable, never the email
-	UserName         string // shown in the account picker
-	UserDisplayName  string
-	Challenge        []byte // 32 random bytes; server-issued for auth, local for encryption
-	ResidentKey      bool   // true for a discoverable passkey
-	UserVerification string // "required" | "preferred" | "discouraged"
-	EnablePRF        bool   // request the prf extension
-}
-
-// Credential is the result of a registration ceremony.
-type Credential struct {
-	ID          []byte
-	RawResponse string // base64url JSON, ready to POST to a verifier
-	PRFEnabled  bool   // the authenticator will honour prf on later assertions
-}
-
 // Create runs navigator.credentials.create. It blocks the calling goroutine
 // until the user completes or cancels the ceremony, and MUST be called from a
 // goroutine started by a user-gesture event handler.
-func Create(opts CreateOptions) (*Credential, error) {
+func Create(opts webauthn.CreateOptions) (*webauthn.Credential, error) {
 	if len(opts.Challenge) < 16 {
-		return nil, ErrBadChallenge
+		return nil, webauthn.ErrBadChallenge
 	}
 	if !Available() {
-		return nil, ErrUnavailable
+		return nil, webauthn.ErrUnavailable
 	}
 
 	pkOpts := js.Global().Get("Object").New()
@@ -92,7 +71,7 @@ func Create(opts CreateOptions) (*Credential, error) {
 		return nil, mapAwaitError(err)
 	}
 	if res.IsUndefined() || res.IsNull() {
-		return nil, ErrNoCredential
+		return nil, webauthn.ErrNoCredential
 	}
 
 	credID := arrayBufferToBytes(res.Get("rawId"))
@@ -108,7 +87,7 @@ func Create(opts CreateOptions) (*Credential, error) {
 
 	rawResp := serializeCredentialCreationResponse(res)
 
-	return &Credential{
+	return &webauthn.Credential{
 		ID:          credID,
 		RawResponse: rawResp,
 		PRFEnabled:  prfEnabled,
@@ -121,9 +100,9 @@ func mapAwaitError(err error) error {
 	}
 	errStr := err.Error()
 	if containsSubstring(errStr, "NotAllowedError") || containsSubstring(errStr, "AbortError") {
-		return ErrAborted
+		return webauthn.ErrAborted
 	}
-	return Error("webauthn: " + errStr)
+	return webauthn.Error("webauthn: " + errStr)
 }
 
 func containsSubstring(s, substr string) bool {

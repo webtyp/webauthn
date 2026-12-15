@@ -1,9 +1,7 @@
-//go:build wasm
-
 // Package webauthn_test exercises the public API of webtyp.com/webauthn
 // against a mocked browser environment (navigator.credentials, PublicKeyCredential).
 // Shared setup lives here; every ceremony test installs its own fresh mock.
-package webauthn_test
+package frontend_test
 
 import (
 	"syscall/js"

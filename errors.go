@@ -1,5 +1,3 @@
-//go:build wasm
-
 package webauthn
 
 // Error is a comparable string type representing WebAuthn errors.

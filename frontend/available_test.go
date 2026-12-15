@@ -1,40 +1,38 @@
-//go:build wasm
-
-package webauthn_test
+package frontend_test
 
 import (
 	"syscall/js"
 	"testing"
 
-	. "webtyp.com/webauthn"
+	"webtyp.com/webauthn/frontend"
 )
 
 func TestAvailable(t *testing.T) {
 	t.Run("browser exposes the WebAuthn API", func(t *testing.T) {
 		installBrowser(t, true, true)
-		if !Available() {
-			t.Fatal("expected Available() to be true with mocked navigator + PublicKeyCredential")
+		if !frontend.Available() {
+			t.Fatal("expected frontend.Available() to be true with mocked navigator + PublicKeyCredential")
 		}
 	})
 
 	t.Run("no credentials surface", func(t *testing.T) {
 		installBrowser(t, false, true)
-		if Available() {
-			t.Fatal("expected Available() to be false without navigator.credentials")
+		if frontend.Available() {
+			t.Fatal("expected frontend.Available() to be false without navigator.credentials")
 		}
 	})
 
 	t.Run("no PublicKeyCredential", func(t *testing.T) {
 		installBrowser(t, true, false)
-		if Available() {
-			t.Fatal("expected Available() to be false without PublicKeyCredential")
+		if frontend.Available() {
+			t.Fatal("expected frontend.Available() to be false without PublicKeyCredential")
 		}
 	})
 
 	t.Run("no navigator at all", func(t *testing.T) {
 		installBrowser(t, false, false)
-		if Available() {
-			t.Fatal("expected Available() to be false without navigator")
+		if frontend.Available() {
+			t.Fatal("expected frontend.Available() to be false without navigator")
 		}
 	})
 }
@@ -45,7 +43,7 @@ func TestPlatformAuthenticatorAvailable(t *testing.T) {
 		br.stubPlatformAuthenticatorAvailable(func() js.Value {
 			return resolvedPromise(js.ValueOf(true))
 		})
-		if !PlatformAuthenticatorAvailable() {
+		if !frontend.PlatformAuthenticatorAvailable() {
 			t.Fatal("expected platform authenticator to be available")
 		}
 	})
@@ -55,7 +53,7 @@ func TestPlatformAuthenticatorAvailable(t *testing.T) {
 		br.stubPlatformAuthenticatorAvailable(func() js.Value {
 			return resolvedPromise(js.ValueOf(false))
 		})
-		if PlatformAuthenticatorAvailable() {
+		if frontend.PlatformAuthenticatorAvailable() {
 			t.Fatal("expected platform authenticator to be unavailable")
 		}
 	})
@@ -65,21 +63,21 @@ func TestPlatformAuthenticatorAvailable(t *testing.T) {
 		br.stubPlatformAuthenticatorAvailable(func() js.Value {
 			return rejectedPromise(jsErr("NotSupportedError: cannot probe"))
 		})
-		if PlatformAuthenticatorAvailable() {
+		if frontend.PlatformAuthenticatorAvailable() {
 			t.Fatal("expected false when the availability probe rejects")
 		}
 	})
 
 	t.Run("method missing", func(t *testing.T) {
 		installBrowser(t, true, true)
-		if PlatformAuthenticatorAvailable() {
+		if frontend.PlatformAuthenticatorAvailable() {
 			t.Fatal("expected false when isUserVerifyingPlatformAuthenticatorAvailable is missing")
 		}
 	})
 
 	t.Run("WebAuthn API missing entirely", func(t *testing.T) {
 		installBrowser(t, false, false)
-		if PlatformAuthenticatorAvailable() {
+		if frontend.PlatformAuthenticatorAvailable() {
 			t.Fatal("expected false when the WebAuthn API is unavailable")
 		}
 	})

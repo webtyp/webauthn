@@ -1,6 +1,4 @@
-//go:build wasm
-
-package webauthn
+package frontend
 
 import (
 	"syscall/js"
@@ -51,7 +49,9 @@ func bytesToArrayBuffer(b []byte) js.Value {
 		return js.Global().Get("ArrayBuffer").New(0)
 	}
 	ua := js.Global().Get("Uint8Array").New(len(b))
-	js.CopyBytesToJS(ua, b)
+	for i, v := range b {
+		ua.SetIndex(i, int(v))
+	}
 	return ua.Get("buffer")
 }
 
@@ -65,6 +65,8 @@ func arrayBufferToBytes(v js.Value) []byte {
 		return nil
 	}
 	b := make([]byte, length)
-	js.CopyBytesToGo(b, ua)
+	for i := range b {
+		b[i] = byte(ua.Index(i).Int())
+	}
 	return b
 }
