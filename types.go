@@ -35,3 +35,19 @@ type Assertion struct {
 	RawResponse  string // base64url JSON, ready to POST to a verifier
 	PRFOutput    []byte // 32 bytes, or nil when prf was not requested or not supported
 }
+
+// Ceremonies runs the passkey ceremonies of a browser. The browser main gives it as a value
+// (webauthn/frontend.Ceremonies{}); code the server also compiles receives it and never imports frontend/.
+//
+//	cred, err := passkeys.Create(webauthn.CreateOptions{RPID: rpID, UserID: userID, Challenge: challenge})
+type Ceremonies interface {
+	Create(opts CreateOptions) (*Credential, error) // navigator.credentials.create; blocks: call it from a goroutine started by a click
+	Get(opts GetOptions) (*Assertion, error)        // navigator.credentials.get; same rule
+}
+
+// PasskeyDevice is a browser device that runs passkey ceremonies. A screen asks the device it received for it:
+//
+//	if p, ok := d.Device.(webauthn.PasskeyDevice); ok { passkeys = p.Passkeys() }
+type PasskeyDevice interface {
+	Passkeys() Ceremonies
+}

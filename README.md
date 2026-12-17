@@ -1,7 +1,7 @@
 # webauthn
 <img src="docs/img/badges.svg">
 
-`webauthn` provides WebAuthn passkey ceremonies for Go compiling to WebAssembly (`//go:build wasm`), with support for the PRF extension (deterministic secret derivation).
+`webauthn` provides WebAuthn passkey contracts and relying-party verification. The browser ceremonies live in `webauthn/frontend` (`Ceremonies{}`), which the browser `main` provides as `webauthn.Ceremonies`; the root package and `webauthn/server` compile everywhere (native and WebAssembly), with support for the PRF extension (deterministic secret derivation).
 
 ## Passkeys & PRF Mechanics
 
@@ -71,31 +71,34 @@ import (
 	"webtyp.com/webauthn"
 )
 
-func onRegisterButtonClick(this js.Value, args []js.Value) any {
-	go func() {
-		cred, err := webauthn.Create(webauthn.CreateOptions{
-			RPID:             "example.com",
-			RPName:           "Example App",
-			UserID:           []byte("user_12345"),
-			UserName:         "alice@example.com",
-			UserDisplayName: "Alice Smith",
-			Challenge:        challenge32Bytes,
-			ResidentKey:      true,
-			UserVerification: "preferred",
-			EnablePRF:        true,
-		})
-		if err != nil {
-			// handle error (e.g. webauthn.ErrAborted)
-			return
-		}
-		_ = cred.RawResponse // POST to verifier
-	}()
-	return nil
+func onRegisterButtonClick(passkeys webauthn.Ceremonies) func(this js.Value, args []js.Value) any {
+	return func(this js.Value, args []js.Value) any {
+		go func() {
+			cred, err := passkeys.Create(webauthn.CreateOptions{
+				RPID:             "example.com",
+				RPName:           "Example App",
+				UserID:           []byte("user_12345"),
+				UserName:         "alice@example.com",
+				UserDisplayName:  "Alice Smith",
+				Challenge:        challenge32Bytes,
+				ResidentKey:      true,
+				UserVerification: "preferred",
+				EnablePRF:        true,
+			})
+			if err != nil {
+				// handle error (e.g. webauthn.ErrAborted)
+				return
+			}
+			_ = cred.RawResponse // POST to verifier
+		}()
+		return nil
+	}
 }
 
-func onLoginButtonClick(this js.Value, args []js.Value) any {
-	go func() {
-		assertion, err := webauthn.Get(webauthn.GetOptions{
+func onLoginButtonClick(passkeys webauthn.Ceremonies) func(this js.Value, args []js.Value) any {
+	return func(this js.Value, args []js.Value) any {
+		go func() {
+			assertion, err := passkeys.Get(webauthn.GetOptions{
 			RPID:             "example.com",
 			Challenge:        challenge32Bytes,
 			UserVerification: "preferred",
@@ -106,7 +109,8 @@ func onLoginButtonClick(this js.Value, args []js.Value) any {
 			return
 		}
 		_ = assertion.PRFOutput // 32 deterministic key bytes (if PRF supported)
-	}()
-	return nil
+		}()
+		return nil
+	}
 }
 ```

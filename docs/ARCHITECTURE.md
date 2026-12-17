@@ -1,10 +1,16 @@
 # Architecture — `webtyp/webauthn`
 
-`webtyp/webauthn` implements WebAuthn passkey ceremonies and relying-party verification for Go, targeting both native compilation and WebAssembly. The library is divided into two logical halves:
+`webtyp/webauthn` implements WebAuthn passkey contracts, browser ceremonies, and relying-party verification for Go, targeting both native compilation and WebAssembly.
 
-## 1. Browser Ceremonies (Root Package)
+| Package | Role | Environment |
+|---|---|---|
+| `webauthn` (root) | Contract (`Ceremonies`, `PasskeyDevice`), shared option/result types, errors | Native & WASM (no `syscall/js`) |
+| `webauthn/frontend` | Browser ceremonies (`Ceremonies{}`), `Available`, `PlatformAuthenticatorAvailable` | Browser (`syscall/js`) |
+| `webauthn/server` | Relying-party verification (`VerifyRegistration`, `VerifyAssertion`) | Native & WASM (no `syscall/js`) |
 
-The root package (`webtyp.com/webauthn`) carries a `//go:build wasm` constraint and interfaces with the browser's `navigator.credentials` API via `syscall/js`.
+## 1. Browser Ceremonies (`webauthn/frontend`)
+
+`webauthn/frontend` interfaces with the browser's `navigator.credentials` API via `syscall/js` and implements `webauthn.Ceremonies` via `frontend.Ceremonies{}`. The browser `main` passes it as a value so shared code never imports `frontend/`.
 
 ### Responsibilities
 1. **Browser Integration:** Interfacing with `navigator.credentials.create` and `navigator.credentials.get`.

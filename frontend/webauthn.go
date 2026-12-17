@@ -4,6 +4,7 @@ import (
 	"syscall/js"
 
 	"webtyp.com/await"
+	"webtyp.com/webauthn"
 )
 
 // Available reports whether the browser exposes the WebAuthn API at all.
@@ -40,6 +41,21 @@ func PlatformAuthenticatorAvailable() bool {
 		return res.Bool()
 	}
 	return false
+}
+
+// Ceremonies is the browser's webauthn.Ceremonies; the browser main gives it (appkit/frontend.Device.Passkeys).
+type Ceremonies struct{}
+
+var _ webauthn.Ceremonies = Ceremonies{}
+
+// Create runs navigator.credentials.create (see webauthn.Ceremonies).
+func (Ceremonies) Create(opts webauthn.CreateOptions) (*webauthn.Credential, error) {
+	return create(opts)
+}
+
+// Get runs navigator.credentials.get (see webauthn.Ceremonies).
+func (Ceremonies) Get(opts webauthn.GetOptions) (*webauthn.Assertion, error) {
+	return get(opts)
 }
 
 // JS conversion helpers

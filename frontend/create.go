@@ -8,10 +8,10 @@ import (
 	"webtyp.com/base64"
 )
 
-// Create runs navigator.credentials.create. It blocks the calling goroutine
+// create runs navigator.credentials.create. It blocks the calling goroutine
 // until the user completes or cancels the ceremony, and MUST be called from a
 // goroutine started by a user-gesture event handler.
-func Create(opts webauthn.CreateOptions) (*webauthn.Credential, error) {
+func create(opts webauthn.CreateOptions) (*webauthn.Credential, error) {
 	if len(opts.Challenge) < 16 {
 		return nil, webauthn.ErrBadChallenge
 	}

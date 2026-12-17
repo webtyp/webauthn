@@ -10,7 +10,7 @@ import (
 )
 
 func TestGetBadChallenge(t *testing.T) {
-	_, err := frontend.Get(GetOptions{Challenge: []byte("short")})
+	_, err := frontend.Ceremonies{}.Get(GetOptions{Challenge: []byte("short")})
 	if err != ErrBadChallenge {
 		t.Fatalf("expected ErrBadChallenge, got %v", err)
 	}
@@ -18,7 +18,7 @@ func TestGetBadChallenge(t *testing.T) {
 
 func TestGetUnavailable(t *testing.T) {
 	installBrowser(t, true, false)
-	_, err := frontend.Get(GetOptions{Challenge: make([]byte, 32)})
+	_, err := frontend.Ceremonies{}.Get(GetOptions{Challenge: make([]byte, 32)})
 	if err != ErrUnavailable {
 		t.Fatalf("expected ErrUnavailable, got %v", err)
 	}
@@ -49,7 +49,7 @@ func TestGetSuccess(t *testing.T) {
 	allowA := []byte("cred-a")
 	allowB := []byte("cred-b")
 
-	assertion, err := frontend.Get(GetOptions{
+	assertion, err := frontend.Ceremonies{}.Get(GetOptions{
 		RPID:             "app.example.com",
 		Challenge:        challenge,
 		AllowCredentials: [][]byte{allowA, allowB},
@@ -116,7 +116,8 @@ func TestGetMinimalOptions(t *testing.T) {
 	br.stubGet(t, func(this js.Value, args []js.Value) js.Value {
 		return resolvedPromise(credentialObject(credentialConfig{id: []byte("id")}))
 	})
-	if _, err := frontend.Get(GetOptions{Challenge: make([]byte, 32)}); err != nil {
+	_, err := frontend.Ceremonies{}.Get(GetOptions{Challenge: make([]byte, 32)})
+	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 	pk := br.getOptions
@@ -135,7 +136,7 @@ func TestGetNoCredential(t *testing.T) {
 	installBrowser(t, true, true).stubGet(t, func(this js.Value, args []js.Value) js.Value {
 		return resolvedPromise(js.Undefined())
 	})
-	_, err := frontend.Get(GetOptions{Challenge: make([]byte, 32)})
+	_, err := frontend.Ceremonies{}.Get(GetOptions{Challenge: make([]byte, 32)})
 	if err != ErrNoCredential {
 		t.Fatalf("expected ErrNoCredential, got %v", err)
 	}
@@ -145,7 +146,7 @@ func TestGetUserCancelled(t *testing.T) {
 	installBrowser(t, true, true).stubGet(t, func(this js.Value, args []js.Value) js.Value {
 		return rejectedPromise(jsErr("AbortError: The operation either timed out or was not allowed"))
 	})
-	_, err := frontend.Get(GetOptions{Challenge: make([]byte, 32)})
+	_, err := frontend.Ceremonies{}.Get(GetOptions{Challenge: make([]byte, 32)})
 	if err != ErrAborted {
 		t.Fatalf("expected ErrAborted, got %v", err)
 	}
@@ -155,7 +156,7 @@ func TestGetGenericDOMError(t *testing.T) {
 	installBrowser(t, true, true).stubGet(t, func(this js.Value, args []js.Value) js.Value {
 		return rejectedPromise(jsErr("UnknownError: credential store is unavailable"))
 	})
-	_, err := frontend.Get(GetOptions{Challenge: make([]byte, 32)})
+	_, err := frontend.Ceremonies{}.Get(GetOptions{Challenge: make([]byte, 32)})
 	if err == nil {
 		t.Fatal("expected an error")
 	}
@@ -170,7 +171,7 @@ func TestGetFallbackIDFromString(t *testing.T) {
 		res.Set("id", "base64url-string-id")
 		return resolvedPromise(res)
 	})
-	assertion, err := frontend.Get(GetOptions{Challenge: make([]byte, 32)})
+	assertion, err := frontend.Ceremonies{}.Get(GetOptions{Challenge: make([]byte, 32)})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}

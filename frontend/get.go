@@ -8,9 +8,9 @@ import (
 	"webtyp.com/base64"
 )
 
-// Get runs navigator.credentials.get. Same goroutine and gesture requirements
-// as Create.
-func Get(opts webauthn.GetOptions) (*webauthn.Assertion, error) {
+// get runs navigator.credentials.get. Same goroutine and gesture requirements
+// as create.
+func get(opts webauthn.GetOptions) (*webauthn.Assertion, error) {
 	if len(opts.Challenge) < 16 {
 		return nil, webauthn.ErrBadChallenge
 	}
