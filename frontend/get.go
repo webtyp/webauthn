@@ -1,8 +1,8 @@
 package frontend
 
 import (
+	"webtyp.com/js"
 	"webtyp.com/webauthn"
-	"syscall/js"
 
 	"webtyp.com/await"
 	"webtyp.com/base64"

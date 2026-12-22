@@ -2,8 +2,8 @@ package frontend_test
 
 import (
 	"strings"
-	"syscall/js"
 	"testing"
+	"webtyp.com/js"
 
 	. "webtyp.com/webauthn"
 	"webtyp.com/webauthn/frontend"
