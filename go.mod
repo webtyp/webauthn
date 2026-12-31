@@ -3,7 +3,7 @@ module webtyp.com/webauthn
 go 1.26.8
 
 require (
-	webtyp.com/await v0.1.2
+	webtyp.com/await v0.1.4
 	webtyp.com/base64 v0.0.6
 	webtyp.com/crypto v0.0.34
 	webtyp.com/js v0.1.14
